@@ -1,4 +1,5 @@
 # Available pages
+* ### [Checks](https://github.com/GrimAnticheat/Grim/wiki/Checks)
 * ### [Commands](https://github.com/GrimAnticheat/Grim/wiki/Commands)
 * ### [Permissions](https://github.com/GrimAnticheat/Grim/wiki/Permissions)
 * ### [Punishments](https://github.com/GrimAnticheat/Grim/wiki/Punishments)
