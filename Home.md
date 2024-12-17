@@ -1,13 +1,8 @@
-# Welcome to the Grim wiki!
+# Welcome to the GrimAC wiki!
 
-## Available pages:
-
-Commands: https://github.com/MWHunter/Grim/wiki/Commands
-
-Design Philosophy: https://github.com/MWHunter/Grim/wiki/Design-Philosophy
-
-Discord Webhook Setup: https://github.com/MWHunter/Grim/wiki/Discord-webhook-setup
-
-Permissions: https://github.com/MWHunter/Grim/wiki/Permissions
-
-Punishments config: https://github.com/MWHunter/Grim/wiki/Punishments-config
+### Available pages:
+* ### [Commands](https://github.com/GrimAnticheat/Grim/wiki/Commands)
+* ### [Design philosophy](https://github.com/GrimAnticheat/Grim/wiki/Design-Philosophy)
+* ### [Discord webhook setup](https://github.com/GrimAnticheat/Grim/wiki/Discord-webhook-setup)
+* ### [Permissions](https://github.com/GrimAnticheat/Grim/wiki/Permissions)
+* ### [Punishments config](https://github.com/GrimAnticheat/Grim/wiki/Punishments-config)
