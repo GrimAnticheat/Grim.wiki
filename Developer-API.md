@@ -1,6 +1,6 @@
 # Developer API
-
-You can find the latest API version on [jitpack](https://jitpack.io/#GrimAnticheat/GrimAPI).
+- You can find the latest API version on [jitpack](https://jitpack.io/#GrimAnticheat/GrimAPI).
+- API source code can be found on it's [github](https://github.com/[GrimAnticheat/GrimAPI](https://github.com/GrimAnticheat/GrimAPI)).
 
 ## Setup
 
