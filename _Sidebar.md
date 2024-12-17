@@ -2,6 +2,8 @@
 * ### [Commands](https://github.com/GrimAnticheat/Grim/wiki/Commands)
 * ### [Permissions](https://github.com/GrimAnticheat/Grim/wiki/Permissions)
 * ### [Punishments](https://github.com/GrimAnticheat/Grim/wiki/Punishments)
+* ### [Configuration](https://github.com/GrimAnticheat/Grim/wiki/Configuration)
 * ### [Discord webhooks](https://github.com/GrimAnticheat/Grim/wiki/Discord-webhooks)
 * ### [Design philosophy](https://github.com/GrimAnticheat/Grim/wiki/Design-Philosophy)
 * ### [Updating to Java 17](https://github.com/GrimAnticheat/Grim/wiki/Updating-to-Java-17)
+* ### [Developer API](https://github.com/GrimAnticheat/Grim/wiki/Developer-API)
