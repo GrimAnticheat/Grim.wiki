@@ -3,6 +3,7 @@
 Use the sidebar on the right to navigate through the different pages or click one of the links below.
 
 ## Available pages
+* ### [Checks](https://github.com/GrimAnticheat/Grim/wiki/Checks)
 * ### [Commands](https://github.com/GrimAnticheat/Grim/wiki/Commands)
 * ### [Permissions](https://github.com/GrimAnticheat/Grim/wiki/Permissions)
 * ### [Punishments](https://github.com/GrimAnticheat/Grim/wiki/Punishments)
