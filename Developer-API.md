@@ -1,5 +1,5 @@
 # Developer API
-- You can find the latest API version on [jitpack](https://jitpack.io/#GrimAnticheat/GrimAPI).
+- You can find the latest API version on [jitpack](https://jitpack.io/#GrimAnticheat/GrimAPI) or look in the [build.gradle](https://github.com/GrimAnticheat/Grim/blob/2.0/build.gradle.kts) of Grim.
 - API source code can be found on it's [github](https://github.com/[GrimAnticheat/GrimAPI](https://github.com/GrimAnticheat/GrimAPI)).
 
 ## Setup
@@ -75,4 +75,21 @@ api.registerVariable("%keep_alive_ping%", user -> user.getKeepAlivePing() + "");
 
 // registers a static variable
 api.registerVariable("%server%", user -> "Server Name");
+```
+
+### Player features
+
+You can use the FeatureManager to enable specific features per player that persist between reloads.
+
+```java
+// example method to enable experimental checks for a player
+    public void enableExperimentalChecks(Player player, GrimAbstractAPI api) {
+        GrimUser user = api.getGrimUser(player);
+        if (user == null) return;
+        if (user.getFeatureManager().setFeatureState("ExperimentalChecks", FeatureState.ENABLED)) {
+            player.sendMessage("Experimental checks enabled");
+        } else {
+            player.sendMessage("Failed to enable experimental checks");
+        }
+    }
 ```
