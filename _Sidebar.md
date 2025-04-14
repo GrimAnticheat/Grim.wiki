@@ -7,5 +7,5 @@
 * ### [Discord webhooks](https://github.com/GrimAnticheat/Grim/wiki/Discord-webhooks)
 * ### [Design philosophy](https://github.com/GrimAnticheat/Grim/wiki/Design-Philosophy)
 * ### [Updating to Java 17](https://github.com/GrimAnticheat/Grim/wiki/Updating-to-Java-17)
-* ### [Developer API](https://github.com/GrimAnticheat/Grim/wiki/Developer-API)
 * ### [Versions and Versioning](https://github.com/GrimAnticheat/Grim/wiki/Versions-and-Versioning)
+* ### [Developer API](https://github.com/GrimAnticheat/Grim/wiki/Developer-API)
