@@ -38,7 +38,7 @@ The following modifiers may be applied to builds:
 
 ## User-Facing Versions
 
-For user-facing contexts, the `grim-{platform}` at the start is removed.
+For user-facing contexts such as usage of the `/pl version grim` command on bukkit, the `grim-{platform}` at the start is removed.
 
 ## Notes
 
