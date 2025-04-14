@@ -6,7 +6,7 @@ This document outlines the versioning system used for GrimAC artifacts.
 
 GrimAC uses the following versioning format:
 ```
-grim-{platform}[-{branch}]-{version}-{commit}[+{modifiers}]
+grimac-{platform}[-{branch}]-{version}-{commit}[+{modifiers}]
 ```
 Where:
 - `{platform}`: The platform implementation (e.g., `bukkit`, `fabric`)
@@ -18,16 +18,16 @@ Where:
 ## Examples
 
 ### Standard Builds
-- `grim-bukkit-2.3.71-a4f8b21`
-- `grim-fabric-2.3.71-a4f8b21`
+- `grimac-bukkit-2.3.71-a4f8b21`
+- `grimac-fabric-2.3.71-a4f8b21`
 
 ### Development Branch Builds
-- `grim-bukkit-develop-2.3.71-a4f8b21`
-- `grim-fabric-feature_xyz-2.3.71-a4f8b21`
+- `grimac-bukkit-develop-2.3.71-a4f8b21`
+- `grimac-fabric-feature_xyz-2.3.71-a4f8b21`
 
 ### Builds with Modifiers
-- `grim-bukkit-2.3.71-a4f8b21+lite`
-- `grim-fabric-develop-2.3.71-a4f8b21+lite-no_relocate`
+- `grimac-bukkit-2.3.71-a4f8b21+lite`
+- `grimac-fabric-develop-2.3.71-a4f8b21+lite-no_relocate`
 
 ## Modifier Definitions
 
@@ -38,7 +38,7 @@ The following modifiers may be applied to builds:
 
 ## User-Facing Versions
 
-For user-facing contexts such as usage of the `/pl version grim` command on bukkit, the `grim-{platform}` at the start is removed.
+For user-facing contexts such as usage of the `/pl version grim` command on Bukkit, the `grimac-{platform}` at the start is removed.
 
 ## Notes
 
