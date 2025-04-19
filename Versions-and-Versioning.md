@@ -17,7 +17,11 @@ Where:
 
 ## Examples
 
-### Standard Builds
+### Release Builds
+- `grimac-bukkit-2.3.71`
+- `grimac-fabric-2.3.71`
+
+### Standard Preview Builds
 - `grimac-bukkit-2.3.71-a4f8b21`
 - `grimac-fabric-2.3.71-a4f8b21`
 
