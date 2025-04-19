@@ -31,10 +31,25 @@ Where:
 
 ## Modifier Definitions
 
-The following modifiers may be applied to builds:
+The following modifiers indicate non-default build configurations:
 
-- `lite`: Built with SHADE_PE option
-- `no_relocate`: Built with RELOCATE_JAR option disabled
+- `lite`: Indicates the build was done with the `shadePE` option enabled.
+  - This results in a smaller or "lightweight" build, typically with some features removed or shaded.
+- `no_relocate`: Indicates the build was done with the `relocate` option disabled.
+  - This disables package relocation in the resulting JAR.
+
+> These modifiers are only included when the build deviates from the default configuration:
+> - Default: `shadePE = false`, `relocate = true` → No modifier
+> - Non-default: `shadePE = true` → `lite`
+> - Non-default: `relocate = false` → `no_relocate`
+> - Both non-default → `lite-no_relocate`
+## Build Options Mapping
+
+| Modifier         | Build Option Flag     | Description                                |
+|------------------|------------------------|--------------------------------------------|
+| `lite`           | `shadePE = true`       | Enables shaded PE classes                  |
+| `no_relocate`    | `relocate = false`     | Disables relocation in shaded JAR          |
+| *(no modifier)*  | `shadePE = false`, `relocate = true` | Default production build settings |
 
 ## User-Facing Versions
 
