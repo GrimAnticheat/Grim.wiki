@@ -1,35 +1,39 @@
 # Developer API
-- You can find the latest API version on [jitpack](https://jitpack.io/#GrimAnticheat/GrimAPI) or look in the [build.gradle](https://github.com/GrimAnticheat/Grim/blob/2.0/build.gradle.kts) of Grim.
+- You can find the latest API version on [repo.grim.ac](https://repo.grim.ac/#/) or look in the [build.gradle](https://github.com/GrimAnticheat/Grim/blob/2.0/build.gradle.kts) of Grim.
 - API source code can be found on it's [github](https://github.com/[GrimAnticheat/GrimAPI](https://github.com/GrimAnticheat/GrimAPI)).
 
 ## Setup
 
 ### Gradle
 ```Kotlin
-    maven("https://jitpack.io/") {
-        content {
-            includeGroup("com.github.grimanticheat")
-        }
+repositories {
+    maven {
+        name = "grimacSnapshots"
+        url = uri("https://repo.grim.ac/snapshots")
     }
+}
 ```
 ```Kotlin
 dependencies {
-    compileOnly("com.github.grimanticheat:grimapi:VERSION") // replace this with actual version
+    // replace <VERSION> with api version
+    compileOnly 'ac.grim.grimac:GrimAPI:<VERSION>'
 }
 ```
 
 ### Maven:
 ```XML
 <repository>
-    <id>jitpack.io</id>
-    <url>https://jitpack.io/</url>
+    <id>grimac-snapshots</id>
+    <name>GrimAC Repository</name>
+    <url>https://repo.grim.ac/snapshots</url>
 </repository>
 ```
 ```XML
+<!-- replace <VERSION> with api version -->
 <dependency>
-    <groupId>com.github.grimanticheat</groupId>
-    <artifactId>grimapi</artifactId>
-    <version>VERSION</version><!-- replace this with the actual version -->
+    <groupId>ac.grim.grimac</groupId>
+    <artifactId>GrimAPI</artifactId>
+    <version>VERSION</version>
 </dependency>
 ```
 
@@ -49,17 +53,6 @@ You can retrieve an instance of the API implementation using Bukkit's service pr
                 GrimAbstractAPI api = provider.getProvider();
             }
         }
-```
-
-### Bukkit Events
-A list of grim bukkit events can be found on the [github](https://github.com/GrimAnticheat/GrimAPI/tree/master/src/main/java/ac/grim/grimac/api/events). Here's an example of how you can print to console when a player flags a checks.
-```Java
-    @EventHandler
-    public void onGrimFlag(FlagEvent event) {
-        GrimUser user = event.getPlayer();
-        AbstractCheck check = event.getCheck();
-        Bukkit.getConsoleSender().sendMessage(user.getName() + " flagged check " + check.getCheckName());
-    }
 ```
 
 ### Registering variables
