@@ -1,5 +1,5 @@
 # Developer API
-- You can find the latest API version on [repo.grim.ac](https://repo.grim.ac/#/) or look in the [build.gradle](https://github.com/GrimAnticheat/Grim/blob/2.0/build.gradle.kts) of Grim.
+- You can find the latest API version on [repo.grim.ac](https://repo.grim.ac/#/) or look in the [build.gradle.kts](https://github.com/GrimAnticheat/Grim/blob/2.0/build.gradle.kts) of Grim.
 - API source code can be found on it's [github](https://github.com/[GrimAnticheat/GrimAPI](https://github.com/GrimAnticheat/GrimAPI)).
 
 ## Setup
