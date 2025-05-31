@@ -1,7 +1,7 @@
 # Updating to Java 17
 
-## Java 17 requirement
-**Grim now requires Java 17** in order to run & will not offer Java 8 compatibility builds. This aligns with ViaVersion 5.0.0+ requiring Java 17.
+## Java 17 minimum requirement
+**Grim now requires a minimum of Java 17** in order to run & will not offer Java 8 compatibility builds. This aligns with ViaVersion 5.0.0+ requiring Java 17.
 
 See paper's documentation [here](https://docs.papermc.io/misc/java-install) on how to update your Java version.
 
