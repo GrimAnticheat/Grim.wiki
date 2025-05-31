@@ -1,10 +1,10 @@
-**Server requirements**
-- A minimum Java version of 17 or higher is required
+### Server requirements:
+- A minimum Java version of 17 or higher
 
-**Supported server environments**
-- Spigot/Paper/etc *(and most of its forks)*
+### Supported server environments:
+- Bukkit/Spigot/Paper/etc *(and most forks)*
 - Folia
 - Fabric
 
 > [!NOTE]
-> More environments are in development
+> Support for more environments is planned
