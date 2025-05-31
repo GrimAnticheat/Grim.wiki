@@ -10,6 +10,7 @@ Use the sidebar on the right to navigate through the different pages or click on
 * ### [Configuration](https://github.com/GrimAnticheat/Grim/wiki/Configuration)
 * ### [Discord webhooks](https://github.com/GrimAnticheat/Grim/wiki/Discord-webhooks)
 * ### [Design philosophy](https://github.com/GrimAnticheat/Grim/wiki/Design-Philosophy)
+* ### [Supported environments](https://github.com/GrimAnticheat/Grim/wiki/Supported-environments)
 * ### [Updating to Java 17](https://github.com/GrimAnticheat/Grim/wiki/Updating-to-Java-17)
 * ### [Versions and Versioning](https://github.com/GrimAnticheat/Grim/wiki/Versions-and-Versioning)
 * ### [Developer API](https://github.com/GrimAnticheat/Grim/wiki/Developer-API)
