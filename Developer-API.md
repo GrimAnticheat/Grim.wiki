@@ -47,7 +47,7 @@ softdepend:
 ### Example usage
 
 You can retrieve an instance of the API implementation using Bukkit's service provider whenever your plugin starts.
-```Java
+```java
 public class Test extends JavaPlugin {
 
     @Override
