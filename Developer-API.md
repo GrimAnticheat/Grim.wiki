@@ -37,6 +37,9 @@ dependencies {
   <scope>provided</scope>
 </dependency>
 ```
+## Usage
+> [!NOTE]
+> _Most of the examples here are assuming you are using a bukkit based environment._
 
 Ensure that your plugin depends on `GrimAC` in your plugin.yml.
 ```yaml
@@ -44,7 +47,7 @@ softdepend:
   - GrimAC
 ```
 
-### Example usage
+### Listener example
 
 You can retrieve an instance of the API implementation using Bukkit's service provider whenever your plugin starts.
 ```java
