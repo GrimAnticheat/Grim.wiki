@@ -1,6 +1,6 @@
 # Developer API
-- You can find the latest API version on [repo.grim.ac](https://repo.grim.ac/#/) or look in the [build.gradle.kts](https://github.com/GrimAnticheat/Grim/blob/2.0/build.gradle.kts) of Grim.
-- API source code can be found on it's [github](https://github.com/[GrimAnticheat/GrimAPI](https://github.com/GrimAnticheat/GrimAPI)).
+- You can find the latest API version on [repo.grim.ac](https://repo.grim.ac/#/snapshots/ac/grim/grimac/GrimAPI) or look for the version in the [build.gradle.kts](https://github.com/GrimAnticheat/GrimAPI/blob/master/build.gradle.kts) of the API.
+- API source code can be found on it's github [GrimAnticheat/GrimAPI](https://github.com/GrimAnticheat/GrimAPI).
 
 ## Setup
 
@@ -15,25 +15,26 @@ repositories {
 ```
 ```Kotlin
 dependencies {
-    // replace <VERSION> with api version
-    compileOnly 'ac.grim.grimac:GrimAPI:<VERSION>'
+    // replace %VERSION% with the latest API version
+    compileOnly 'ac.grim.grimac:GrimAPI:%VERSION%'
 }
 ```
 
 ### Maven:
 ```XML
 <repository>
-    <id>grimac-snapshots</id>
-    <name>GrimAC Repository</name>
-    <url>https://repo.grim.ac/snapshots</url>
+  <id>grimac-snapshots</id>
+  <name>GrimAC's Maven Repository</name>
+  <url>https://repo.grim.ac/snapshots</url>
 </repository>
 ```
 ```XML
-<!-- replace <VERSION> with api version -->
+<!-- replace %VERSION% with the latest API version -->
 <dependency>
-    <groupId>ac.grim.grimac</groupId>
-    <artifactId>GrimAPI</artifactId>
-    <version>VERSION</version>
+  <groupId>ac.grim.grimac</groupId>
+  <artifactId>GrimAPI</artifactId>
+  <version>%VERSION%</version>
+  <scope>provided</scope>
 </dependency>
 ```
 
@@ -47,23 +48,23 @@ softdepend:
 
 You can retrieve an instance of the API implementation using Bukkit's service provider whenever your plugin starts.
 ```Java
-public class TestPlugin extends JavaPlugin {
+public class Test extends JavaPlugin {
 
     @Override
     public void onEnable() {
         // check if GrimAC is loaded
         if (Bukkit.getPluginManager().isPluginEnabled("GrimAC")) {
-            // create a GrimPlugin instance from this plugin
-            GrimPlugin plugin = new BasicGrimPlugin(
-                    this.getLogger(),
-                    this.getDataFolder(),
-                    this.getDescription().getVersion(),
-                    this.getDescription().getDescription(),
-                    this.getDescription().getAuthors()
-            );
             // get the provider
             RegisteredServiceProvider<GrimAbstractAPI> provider = Bukkit.getServicesManager().getRegistration(GrimAbstractAPI.class);
             if (provider != null) {
+                // create a GrimPlugin instance from this plugin
+                GrimPlugin plugin = new BasicGrimPlugin(
+                        this.getLogger(),
+                        this.getDataFolder(),
+                        this.getDescription().getVersion(),
+                        this.getDescription().getDescription(),
+                        this.getDescription().getAuthors()
+                );
                 GrimAbstractAPI api = provider.getProvider();
                 // use the event bus to subscribe to FlagEvent
                 api.getEventBus().subscribe(plugin, FlagEvent.class, event -> {
@@ -74,6 +75,7 @@ public class TestPlugin extends JavaPlugin {
             }
         }
     }
+    
 }
 ```
 
