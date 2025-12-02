@@ -1,6 +1,6 @@
 # Configuration
 
-*Not all config settings are listed. You can find a full list [here](https://github.com/GrimAnticheat/Grim/blob/2.0/src/main/resources/config/en.yml)*.
+*Not all config settings are listed. You can find a full list [here](https://github.com/GrimAnticheat/Grim/blob/2.0/common/src/main/resources/config/en.yml)*.
 
 ## Config settings
 
