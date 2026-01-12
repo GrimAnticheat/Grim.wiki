@@ -10,3 +10,4 @@
 * ### [Updating to Java 17](https://github.com/GrimAnticheat/Grim/wiki/Updating-to-Java-17)
 * ### [Versions and Versioning](https://github.com/GrimAnticheat/Grim/wiki/Versions-and-Versioning)
 * ### [Developer API](https://github.com/GrimAnticheat/Grim/wiki/Developer-API)
+* ### [Known incompatible client mods](https://github.com/GrimAnticheat/Grim/wiki/Known-incompatible-client-mods)
