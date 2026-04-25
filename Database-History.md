@@ -91,6 +91,30 @@ The four storage tables on relational backends are `<prefix>_meta`,
 under `database.table-prefix` if you're sharing a database with other
 plugins.
 
+### SQLite file portability across server versions
+
+The SQLite schema is identical on every supported MC version. A `data.db`
+file written on a 1.8 Bukkit server can be moved to a 1.21+ Paper server
+(or vice versa) and Grim will read and continue writing to it without any
+migration step.
+
+Internally Grim uses two writer dialects depending on the server's bundled
+SQLite engine: a single-statement `INSERT … ON CONFLICT DO UPDATE` upsert
+on engines ≥ 3.24 (modern), and a two-statement `INSERT OR IGNORE` +
+`UPDATE` pattern wrapped in a transaction on older engines (legacy). Both
+write the **same column set with the same values**, so the resulting row
+state is byte-equivalent regardless of dialect — only the SQL on the wire
+differs. The dialect is picked once at backend init from
+`SELECT sqlite_version()` and logged.
+
+This means you can, for example, run a 1.8 backup server reading from the
+same SQLite file as a 1.21+ primary, or migrate from one to the other by
+simply moving the file. No `/grim history migrate`, no schema rewrite. The
+only requirement is that the older side has Grim up-to-date — older
+SQLite engines can read files written by newer engines as long as no
+post-3.0 file-format features were used (Grim's schema sticks to the
+common subset).
+
 ---
 
 ## Retention
