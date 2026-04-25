@@ -8,6 +8,8 @@ Use the sidebar on the right to navigate through the different pages or click on
 * ### [Permissions](https://github.com/GrimAnticheat/Grim/wiki/Permissions)
 * ### [Punishments](https://github.com/GrimAnticheat/Grim/wiki/Punishments)
 * ### [Configuration](https://github.com/GrimAnticheat/Grim/wiki/Configuration)
+* ### [Database](https://github.com/GrimAnticheat/Grim/wiki/Database)
+  * [History](https://github.com/GrimAnticheat/Grim/wiki/Database-History)
 * ### [Discord webhooks](https://github.com/GrimAnticheat/Grim/wiki/Discord-webhooks)
 * ### [Design philosophy](https://github.com/GrimAnticheat/Grim/wiki/Design-Philosophy)
 * ### [Supported platforms](https://github.com/GrimAnticheat/Grim/wiki/Supported-platforms)

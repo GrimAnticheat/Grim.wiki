@@ -1,0 +1,215 @@
+# Database
+
+Grim stores violation history, session metadata, player identity, and
+configuration in a database. Out of the box, an in-memory backend is used —
+data lives only as long as the server runs. For persistent history (so
+`/grim history` keeps working across restarts) you switch the backend in
+`database.yml` to one of the supported types.
+
+The supported backends are:
+
+- **InMemory** — default, no setup, lost on restart.
+- **SQLite** — embedded file, no separate server. Recommended starting point.
+- **MySQL / MariaDB** — networked relational, good when several Grim instances share history.
+- **PostgreSQL** — networked relational, same use case as MySQL.
+- **MongoDB** — document store; for setups that already run Mongo.
+- **Redis** — KV store; only useful for high-throughput violation streams where loss of history on a Redis flush is acceptable.
+
+> [!TIP]
+> If you only need history for one server and don't already run a database,
+> stay on **SQLite**. It needs no driver install on Bukkit/Spigot/Paper
+> 1.13+, and the holder mod for older Bukkit / Fabric / Forge / NeoForge is a
+> single drop-in jar. See the table below.
+
+---
+
+## Drivers — what's already on the classpath, what you have to install
+
+Most Bukkit-family servers ship the SQLite and MySQL JDBC drivers as part of
+the server itself, so on those platforms Grim can use them directly with no
+extra install. Postgres, Mongo, and Redis drivers are never bundled by any
+server flavour, so those always need a holder plugin/mod. Fabric and
+NeoForge ship no DB drivers at all — every backend except InMemory needs a
+mod for those.
+
+Each holder mod is a single universal jar that works on Spigot/Paper, Fabric,
+Forge, and NeoForge from one file. Drop it next to Grim, install nothing
+else.
+
+| Backend     | Bukkit / Spigot / Paper                                   | Fabric / NeoForge                                                                                              |
+|-------------|------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| SQLite      | Built in on **1.13+**. On 1.8–1.12, install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc). | Install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).                                                  |
+| MySQL       | Built in on **all supported versions** (CraftBukkit 1.4+). | Install **minecraft-mysql-jdbc** *(coming soon)*.                                                              |
+| PostgreSQL  | Install **minecraft-postgresql-jdbc** *(coming soon)*.     | Install **minecraft-postgresql-jdbc** *(coming soon)*.                                                         |
+| MongoDB     | Install **minecraft-mongodb-driver** *(coming soon)*.      | Install **minecraft-mongodb-driver** *(coming soon)*.                                                          |
+| Redis       | Install **minecraft-jedis** *(coming soon)*.               | Install **minecraft-jedis** *(coming soon)*.                                                                   |
+
+> [!WARNING]
+> On **Bukkit 1.8–1.12** the bundled SQLite is too old (engine 3.7.2–3.21)
+> for the schema Grim uses. Grim will detect this at startup, log a
+> diagnostic, and fall back to InMemory unless you install the
+> [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc) holder plugin.
+
+> [!TIP]
+> Holder plugins are completely Grim-agnostic — they're just shipping a
+> standard JDBC / native driver as a Minecraft plugin/mod. Other plugins
+> using the same drivers (Dynmap, LuckPerms, custom plugins) benefit from
+> the same install.
+
+### Minimum SQLite engine versions
+
+For reference if you're running an older Bukkit fork or wondering whether
+the bundled driver is recent enough:
+
+| Server line              | Bundled SQLite engine | Works with Grim's schema? |
+|--------------------------|-----------------------|----------------------------|
+| CraftBukkit 1.8 – 1.10   | 3.7.2                 | No — install holder        |
+| CraftBukkit 1.11         | 3.16.1                | No — install holder        |
+| CraftBukkit 1.12         | 3.21.0.1              | No — install holder        |
+| CraftBukkit 1.13.2+      | 3.25.2 or newer       | Yes                        |
+| Paper 1.21.4+            | 3.47.0.0 or newer     | Yes                        |
+| Paper master / 26.x      | 3.49.1.0+             | Yes                        |
+
+The minimum engine Grim needs is **3.24.0** (the `INSERT … ON CONFLICT DO
+UPDATE` upsert syntax). If you're on a server fork that strips the bundled
+SQLite, the holder plugin always provides a current version.
+
+---
+
+## Picking and configuring a backend
+
+Edit `plugins/GrimAC/database.yml` (created on first start). Each backend
+has its own block. Whichever one you set as `enabled: true` becomes the
+active backend at startup.
+
+### SQLite (recommended for single-server setups)
+
+```yaml
+sqlite:
+  enabled: true
+  path: data.db                 # relative to plugins/GrimAC/
+  journal-mode: WAL             # do not change unless you know why
+  synchronous-mode: NORMAL
+  busy-timeout-ms: 5000
+```
+
+No driver install needed on Paper / Spigot 1.13+. On Fabric, NeoForge, or
+older Bukkit, install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).
+
+### MySQL / MariaDB
+
+```yaml
+mysql:
+  enabled: true
+  host: localhost
+  port: 3306
+  database: grim
+  user: grim
+  password: "your-password-here"
+  extra-jdbc-params: ""         # appended to the JDBC URL
+```
+
+The driver's already on Paper/Spigot. The connection URL Grim builds
+includes `useSSL=false`, `allowPublicKeyRetrieval=true`, and
+`rewriteBatchedStatements=true` automatically — these three are required in
+practice against a real MySQL 8 server. Append anything else (TLS overrides,
+extra timeouts) via `extra-jdbc-params`.
+
+MariaDB works through the same MySQL driver — no separate driver install.
+
+### PostgreSQL
+
+```yaml
+postgres:
+  enabled: true
+  host: localhost
+  port: 5432
+  database: grim
+  user: grim
+  password: "your-password-here"
+  extra-jdbc-params: ""
+```
+
+Useful additions in `extra-jdbc-params`: `sslmode=require`,
+`reWriteBatchedInserts=true`, `ApplicationName=Grim`.
+
+### MongoDB
+
+```yaml
+mongo:
+  enabled: true
+  connection-string: "mongodb://grim:password@localhost:27017/grim?authSource=admin"
+  database: grim
+```
+
+Use the connection string for everything — replica set members, auth
+source, read preference, etc. all go in there.
+
+### Redis (Jedis)
+
+```yaml
+redis:
+  enabled: true
+  host: localhost
+  port: 6379
+  database: 0
+  user: ""                      # Redis 6+ ACL username, leave blank if not used
+  password: ""
+  key-prefix: "grim:"           # namespacing inside the chosen db
+  timeout-ms: 2000
+  warn-on-history: true         # log a warning if you query history; not Redis's strong suit
+```
+
+> [!WARNING]
+> Redis is appropriate for low-latency *write* of violation events but
+> trades durability for throughput. If your Redis instance flushes or you
+> hit a maxmemory eviction, history can be lost. Use one of the relational
+> or document backends if durability matters.
+
+---
+
+## Verifying it worked
+
+After restart, check `paper.log` (or your equivalent) for a line like:
+
+```
+[grim-datastore] SQLite engine 3.49.1 — using modern dialect
+```
+
+…or for non-SQLite backends, the connect message naming the host. If the
+driver is missing on the classpath, you'll see:
+
+```
+[grim-datastore] driver class <com.mysql.cj.jdbc.Driver> not on classpath; falling back to InMemoryBackend
+```
+
+Install the relevant holder plugin from the table above and restart.
+
+---
+
+## Failure handling — current behaviour and roadmap
+
+**Today:** if the active backend's driver isn't installed or the database
+is unreachable at startup, Grim falls back to **InMemoryBackend** for every
+storage category. History is then ephemeral until you fix the database and
+restart. Operationally this is loud (logged at WARN) but doesn't take down
+checks.
+
+**Planned:** per-category failure isolation. Configuration will let you
+route different storage categories — history, settings, player identity,
+etc. — to different backends, *and* fail one without taking the others
+down. For example, your history could live on MySQL while settings stays
+on local SQLite; if MySQL goes away mid-session, settings keep working,
+checks keep running, and only history writes degrade to in-memory until
+MySQL recovers. Track this on the issue tracker if you want to see when it
+ships.
+
+---
+
+## Subsystems
+
+Different parts of Grim use the database differently. See the dedicated
+pages:
+
+- [History](Database-History) — `/grim history`, violation records, sessions
+- *Settings* — coming soon, parallel page covering the settings store
