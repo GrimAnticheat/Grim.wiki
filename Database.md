@@ -36,13 +36,13 @@ Each holder mod is a single universal jar that works on Spigot/Paper, Fabric,
 Forge, and NeoForge from one file. Drop it next to Grim, install nothing
 else.
 
-| Backend     | Bukkit / Spigot / Paper                                   | Fabric / NeoForge                                                                                              |
-|-------------|------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| SQLite      | Built in on **1.13+**. On 1.8–1.12, install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc). | Install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).                                                  |
-| MySQL       | Built in on **all supported versions** (CraftBukkit 1.4+). | Install **minecraft-mysql-jdbc** *(coming soon)*.                                                              |
-| PostgreSQL  | Install **minecraft-postgresql-jdbc** *(coming soon)*.     | Install **minecraft-postgresql-jdbc** *(coming soon)*.                                                         |
-| MongoDB     | Install **minecraft-mongodb-driver** *(coming soon)*.      | Install **minecraft-mongodb-driver** *(coming soon)*.                                                          |
-| Redis       | Install **minecraft-jedis** *(coming soon)*.               | Install **minecraft-jedis** *(coming soon)*.                                                                   |
+| Backend     | Bukkit / Spigot / Paper                                                                                  | Fabric / NeoForge                                                                                       |
+|-------------|----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| SQLite      | Built in on **1.13+**. On 1.8–1.12, install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).         | Install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).                                            |
+| MySQL       | Built in on **all supported versions** (CraftBukkit 1.4+).                                               | Install [minecraft-mysql-jdbc](https://modrinth.com/mod/minecraft-mysql-jdbc).                          |
+| PostgreSQL  | Install [minecraft-postgresql-jdbc](https://modrinth.com/mod/minecraft-postgresql-jdbc).                 | Install [minecraft-postgresql-jdbc](https://modrinth.com/mod/minecraft-postgresql-jdbc).                |
+| MongoDB     | Install [minecraft-mongodb-driver](https://modrinth.com/mod/minecraft-mongodb-driver).                   | Install [minecraft-mongodb-driver](https://modrinth.com/mod/minecraft-mongodb-driver).                  |
+| Redis       | Install [minecraft-jedis](https://modrinth.com/mod/minecraft-jedis).                                     | Install [minecraft-jedis](https://modrinth.com/mod/minecraft-jedis).                                    |
 
 > [!WARNING]
 > On **Bukkit 1.8–1.12** the bundled SQLite is too old (engine 3.7.2–3.21)
