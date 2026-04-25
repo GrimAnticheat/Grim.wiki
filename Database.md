@@ -195,14 +195,31 @@ storage category. History is then ephemeral until you fix the database and
 restart. Operationally this is loud (logged at WARN) but doesn't take down
 checks.
 
-**Planned:** per-category failure isolation. Configuration will let you
-route different storage categories — history, settings, player identity,
-etc. — to different backends, *and* fail one without taking the others
-down. For example, your history could live on MySQL while settings stays
-on local SQLite; if MySQL goes away mid-session, settings keep working,
-checks keep running, and only history writes degrade to in-memory until
-MySQL recovers. Track this on the issue tracker if you want to see when it
-ships.
+**Planned:**
+
+- **Boot-time backend chains.** Configure each category as an ordered list
+  of backends, e.g. `history: [mysql, sqlite, inmemory]`. At startup Grim
+  walks the list and picks the first backend whose driver is on the
+  classpath *and* can establish a connection. The choice is sticky for the
+  rest of the server's run. Replaces today's hardcoded
+  `→ InMemoryBackend` fallback with operator-controlled ordering.
+- **Per-category isolation.** Different storage categories — history,
+  settings, player identity, etc. — get their own backend chains. Failing
+  one won't take the others down. Example: history on MySQL, settings on
+  local SQLite. If MySQL is unreachable at boot, history falls through its
+  own chain to SQLite or InMemory, while settings stays on its own
+  SQLite. Checks keep running regardless of which backend is healthy.
+
+> [!NOTE]
+> Both planned items are **boot-time** resolution only. If a backend's
+> connection drops mid-session, Grim logs the error and stops accepting
+> writes for that category until a restart — it does **not** silently hot-
+> failover, because that introduces a divergence problem (writes go to
+> the secondary, primary recovers without those writes, reads become
+> non-deterministic). Hot-failover with replay is a much bigger design
+> project on its own.
+
+Track these on the issue tracker if you want to see when they ship.
 
 ---
 
