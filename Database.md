@@ -38,7 +38,7 @@ else.
 
 | Backend     | Bukkit / Spigot / Paper                                                                                  | Fabric / NeoForge                                                                                       |
 |-------------|----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| SQLite      | Built in on **1.13+**. On 1.8–1.12, install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).         | Install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).                                            |
+| SQLite      | Built in on **1.13+**. On 1.8–1.12, install [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).         | Install [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).                                            |
 | MySQL       | Built in on **all supported versions** (CraftBukkit 1.4+).                                               | Install [minecraft-mysql-jdbc](https://modrinth.com/mod/minecraft-mysql-jdbc).                          |
 | PostgreSQL  | Install [minecraft-postgresql-jdbc](https://modrinth.com/mod/minecraft-postgresql-jdbc).                 | Install [minecraft-postgresql-jdbc](https://modrinth.com/mod/minecraft-postgresql-jdbc).                |
 | MongoDB     | Install [minecraft-mongodb-driver](https://modrinth.com/mod/minecraft-mongodb-driver).                   | Install [minecraft-mongodb-driver](https://modrinth.com/mod/minecraft-mongodb-driver).                  |
@@ -48,7 +48,7 @@ else.
 > On **Bukkit 1.8–1.12** the bundled SQLite is too old (engine 3.7.2–3.21)
 > for the schema Grim uses. Grim will detect this at startup, log a
 > diagnostic, and fall back to InMemory unless you install the
-> [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc) holder plugin.
+> [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc) holder plugin.
 
 > [!TIP]
 > Holder plugins are completely Grim-agnostic — they're just shipping a
@@ -94,7 +94,7 @@ sqlite:
 ```
 
 No driver install needed on Paper / Spigot 1.13+. On Fabric, NeoForge, or
-older Bukkit, install [sqlite-jdbc](https://modrinth.com/mod/sqlite-jdbc).
+older Bukkit, install [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).
 
 ### MySQL / MariaDB
 
