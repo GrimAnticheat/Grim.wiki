@@ -47,11 +47,18 @@ else.
 > [!IMPORTANT]
 > On Bukkit/Spigot/Paper, the bundled `sqlite-jdbc` and `mysql-connector-j`
 > live on the server's parent classloader. Plugin classloaders delegate to
-> the parent first, so installing the holder mod **does not override the
-> bundled driver** — the bundled version still wins driver-class resolution
-> regardless of what's in `plugins/`. Only install the holder on Fabric or
-> NeoForge (no bundled driver) or on Bukkit forks that have stripped the
-> bundled driver.
+> the parent first, so for the **default JDBC path**
+> (`DriverManager.getConnection`) the bundled driver always wins regardless
+> of what's in `plugins/`. Grim works fine on every server out of the box
+> using the bundled driver.
+>
+> If you want a **newer SQLite engine** than what your server bundles —
+> e.g. modern UPSERT writers on a 1.8–1.12 server, or the
+> [`RETURNING` clause](https://www.sqlite.org/lang_returning.html) on Paper
+> 1.21.x — install the holder mod and Grim will detect it via its public
+> API and route through the holder's child-first classloader. See
+> [Using a newer SQLite engine on a Bukkit-family server](#using-a-newer-sqlite-engine-on-a-bukkit-family-server)
+> below.
 
 > [!TIP]
 > Holder plugins are completely Grim-agnostic — they're just shipping a
@@ -80,6 +87,43 @@ fallback in a transaction on older engines. Both produce byte-identical
 row state. Schema is portable across every supported MC version — see
 [Database — History](Database-History#sqlite-file-portability-across-server-versions)
 for the file-portability story.
+
+### Using a newer SQLite engine on a Bukkit-family server
+
+If you specifically want an engine version newer than what the server
+bundles — for the modern UPSERT path on a legacy server, for `RETURNING`
+or `STRICT` tables, or just to track the latest Xerial release — install
+[minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc)
+alongside Grim. The holder mod ships a public API class
+(`dev.axionize.sqlite_jdbc.MinecraftSqliteJdbc`) that wraps a child-first
+`URLClassLoader` pointing at its own jar, parented to the platform
+classloader so `org.sqlite.*` must come from the holder rather than the
+server's parent chain. A `Driver` instance returned from this loader has
+its own class identity, distinct from the bundled copy.
+
+Grim probes for this API at SQLite-backend init via reflection. If the
+holder is present **and** its engine version is strictly newer than the
+bundled driver's, every JDBC connection Grim opens routes through the
+holder's classloader. You'll see log lines like:
+
+```
+[grim-datastore] minecraft-sqlite-jdbc holder is newer than bundled
+  (holder=3.53.0, bundled=3.21.0); routing JDBC through holder's child-first classloader
+[grim-datastore] SQLite engine 3.53.0 — using modern dialect
+```
+
+This means a Paper 1.8 server (bundled SQLite 3.7.2) plus the holder mod
+gets the same modern UPSERT writers as a Paper 1.21.11 server. Same
+throughput, same schema, no code changes needed in Grim.
+
+If you want the same trick from your own plugin, softdepend on
+`sqlite-jdbc` (the holder's Bukkit name) and call
+`MinecraftSqliteJdbc.connect(url)` directly. The returned `Connection` is
+a standard `java.sql.Connection` — keep your casts to `java.sql.*`
+interfaces, not connector-internal types. See the
+[holder's Modrinth page](https://modrinth.com/mod/minecraft-sqlite-jdbc)
+for the full API + caveats. Same pattern for
+[minecraft-mysql-jdbc](https://modrinth.com/mod/minecraft-mysql-jdbc).
 
 ---
 
