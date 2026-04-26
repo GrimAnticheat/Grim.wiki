@@ -17,9 +17,9 @@ The supported backends are:
 
 > [!TIP]
 > If you only need history for one server and don't already run a database,
-> stay on **SQLite**. It needs no driver install on Bukkit/Spigot/Paper
-> 1.13+, and the holder mod for older Bukkit / Fabric / Forge / NeoForge is a
-> single drop-in jar. See the table below.
+> stay on **SQLite**. It needs no driver install on any Bukkit/Spigot/Paper
+> server (the driver is bundled), and the holder mod for Fabric / NeoForge
+> is a single drop-in jar. See the table below.
 
 ---
 
@@ -38,17 +38,20 @@ else.
 
 | Backend     | Bukkit / Spigot / Paper                                                                                  | Fabric / NeoForge                                                                                       |
 |-------------|----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| SQLite      | Built in on **1.13+**. On 1.8–1.12, install [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).         | Install [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).                                            |
-| MySQL       | Built in on **all supported versions** (CraftBukkit 1.4+).                                               | Install [minecraft-mysql-jdbc](https://modrinth.com/mod/minecraft-mysql-jdbc).                          |
+| SQLite      | Built in on **every supported version** (CraftBukkit 1.4+).                                              | Install [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).                        |
+| MySQL       | Built in on **every supported version** (CraftBukkit 1.4+).                                              | Install [minecraft-mysql-jdbc](https://modrinth.com/mod/minecraft-mysql-jdbc).                          |
 | PostgreSQL  | Install [minecraft-postgresql-jdbc](https://modrinth.com/mod/minecraft-postgresql-jdbc).                 | Install [minecraft-postgresql-jdbc](https://modrinth.com/mod/minecraft-postgresql-jdbc).                |
 | MongoDB     | Install [minecraft-mongodb-driver](https://modrinth.com/mod/minecraft-mongodb-driver).                   | Install [minecraft-mongodb-driver](https://modrinth.com/mod/minecraft-mongodb-driver).                  |
 | Redis       | Install [minecraft-jedis](https://modrinth.com/mod/minecraft-jedis).                                     | Install [minecraft-jedis](https://modrinth.com/mod/minecraft-jedis).                                    |
 
-> [!WARNING]
-> On **Bukkit 1.8–1.12** the bundled SQLite is too old (engine 3.7.2–3.21)
-> for the schema Grim uses. Grim will detect this at startup, log a
-> diagnostic, and fall back to InMemory unless you install the
-> [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc) holder plugin.
+> [!IMPORTANT]
+> On Bukkit/Spigot/Paper, the bundled `sqlite-jdbc` and `mysql-connector-j`
+> live on the server's parent classloader. Plugin classloaders delegate to
+> the parent first, so installing the holder mod **does not override the
+> bundled driver** — the bundled version still wins driver-class resolution
+> regardless of what's in `plugins/`. Only install the holder on Fabric or
+> NeoForge (no bundled driver) or on Bukkit forks that have stripped the
+> bundled driver.
 
 > [!TIP]
 > Holder plugins are completely Grim-agnostic — they're just shipping a
@@ -56,23 +59,27 @@ else.
 > using the same drivers (Dynmap, LuckPerms, custom plugins) benefit from
 > the same install.
 
-### Minimum SQLite engine versions
+### SQLite engine versions across server lines
 
-For reference if you're running an older Bukkit fork or wondering whether
-the bundled driver is recent enough:
+For reference if you're wondering what SQLite version your server actually
+ships:
 
-| Server line              | Bundled SQLite engine | Works with Grim's schema? |
-|--------------------------|-----------------------|----------------------------|
-| CraftBukkit 1.8 – 1.10   | 3.7.2                 | No — install holder        |
-| CraftBukkit 1.11         | 3.16.1                | No — install holder        |
-| CraftBukkit 1.12         | 3.21.0.1              | No — install holder        |
-| CraftBukkit 1.13.2+      | 3.25.2 or newer       | Yes                        |
-| Paper 1.21.4+            | 3.47.0.0 or newer     | Yes                        |
-| Paper master / 26.x      | 3.49.1.0+             | Yes                        |
+| Server line              | Bundled SQLite engine | Grim's SQLite backend |
+|--------------------------|-----------------------|------------------------|
+| CraftBukkit 1.8 – 1.10   | 3.7.2                 | works (legacy dialect) |
+| CraftBukkit 1.11         | 3.16.1                | works (legacy dialect) |
+| CraftBukkit 1.12         | 3.21.0.1              | works (legacy dialect) |
+| CraftBukkit 1.13.2+      | 3.25.2 or newer       | works (modern dialect) |
+| Paper 1.21.4+            | 3.47.0.0 or newer     | works (modern dialect) |
+| Paper master / 26.x      | 3.49.1.0+             | works (modern dialect) |
 
-The minimum engine Grim needs is **3.24.0** (the `INSERT … ON CONFLICT DO
-UPDATE` upsert syntax). If you're on a server fork that strips the bundled
-SQLite, the holder plugin always provides a current version.
+Grim's SQLite backend probes `sqlite_version()` at startup and picks one of
+two writer dialects: a single-statement `INSERT … ON CONFLICT DO UPDATE`
+upsert on engine 3.24+, or a two-statement `INSERT OR IGNORE` + `UPDATE`
+fallback in a transaction on older engines. Both produce byte-identical
+row state. Schema is portable across every supported MC version — see
+[Database — History](Database-History#sqlite-file-portability-across-server-versions)
+for the file-portability story.
 
 ---
 
@@ -93,8 +100,9 @@ sqlite:
   busy-timeout-ms: 5000
 ```
 
-No driver install needed on Paper / Spigot 1.13+. On Fabric, NeoForge, or
-older Bukkit, install [minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).
+No driver install needed on any Bukkit/Spigot/Paper server — the driver is
+already bundled. On Fabric or NeoForge, install
+[minecraft-sqlite-jdbc](https://modrinth.com/mod/minecraft-sqlite-jdbc).
 
 ### MySQL / MariaDB
 
