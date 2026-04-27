@@ -91,12 +91,57 @@ The four storage tables on relational backends are `<prefix>_meta`,
 under `database.table-prefix` if you're sharing a database with other
 plugins.
 
+### Internals — stable keys vs. local check IDs
+
+Each Grim check has two identities:
+
+- **Stable key** — a globally-stable string like `grim.simulation`,
+  `grim.knockback`, `grim.reach`. Hardcoded into the check class via
+  `@CheckData(stableKey = ...)`. Same value across every Grim install,
+  every Grim version, every backend. This is what you grep for when
+  cross-referencing a violation between two databases or pasting a check
+  reference into an audit log.
+- **Local check ID** — an `INTEGER`/`SERIAL` assigned by the backend's
+  `<prefix>_checks` table the first time the check fires on that
+  database. Foreign-keyed from `<prefix>_violations.check_id`. **The
+  check ID is local to that one database.** Two databases will assign
+  different IDs for the same `stable_key` because they assign IDs in
+  whatever order the checks happen to fire on each side.
+
+> [!CAUTION]
+> **Don't `mysqldump | mysql` (or `pg_dump | psql`) violations between
+> databases.** The `check_id` foreign keys won't match: in DB-A,
+> `check_id=42` might mean `grim.knockback`; in DB-B, `42` might mean
+> `grim.reach`. A raw row copy silently mis-attributes every violation
+> in the moved data.
+>
+> Use `/grim history copy <src> <dst>` instead. It walks the source's
+> `<prefix>_checks` table, looks up each row's `stable_key` in the
+> destination, and rewrites every `check_id` reference on the way through
+> so the destination's local IDs are preserved.
+
+The same applies to **session IDs** (UUIDs, globally unique — safe to
+copy raw) and **player UUIDs** (also globally unique). Only `check_id`
+is database-local.
+
+If you're writing tooling that reads Grim's tables directly (dashboards,
+ad-hoc reports, BI exports), join on `<prefix>_checks.stable_key` rather
+than caching `check_id` values. The IDs themselves are an implementation
+detail of the storage layer.
+
 ### SQLite file portability across server versions
 
 The SQLite schema is identical on every supported MC version. A `data.db`
 file written on a 1.8 Bukkit server can be moved to a 1.21+ Paper server
 (or vice versa) and Grim will read and continue writing to it without any
 migration step.
+
+This portability is about **schema compatibility**, not check-ID
+portability — see the *stable keys vs. local check IDs* section above.
+Moving a single SQLite file preserves the local check IDs because the
+file's `<prefix>_checks` table moves with it. Copying violations *between*
+two SQLite files needs `/grim history copy` for the same reason MySQL
+needs it.
 
 Internally Grim uses two writer dialects depending on the server's bundled
 SQLite engine: a single-statement `INSERT … ON CONFLICT DO UPDATE` upsert
