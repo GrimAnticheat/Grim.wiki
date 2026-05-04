@@ -208,6 +208,30 @@ automatically. Append anything else, such as TLS overrides or timeouts, via
 
 MariaDB works through the same MySQL backend.
 
+#### MariaDB support
+
+MariaDB is supported through the `mysql` backend id and the same
+`databases/mysql.yml` file. There is no separate `mariadb` backend id and no
+separate MariaDB JDBC driver requirement; Grim connects through Connector/J and
+then probes `SELECT VERSION()` during backend initialization.
+
+If the server reports MariaDB 10.6 or newer, Grim selects its MariaDB dialect.
+The MariaDB dialect uses MariaDB's supported `ON DUPLICATE KEY UPDATE ...
+VALUES(column)` upsert form, while genuine MySQL uses the MySQL 8.0.19+
+aliased-row upsert form. Both flavors share the same v8 table shape, including
+the stored generated `current_name_lower` column used for indexed
+case-insensitive player-name lookup.
+
+MariaDB older than 10.6 is rejected at startup with a clear datastore error.
+The hard floor is intentionally conservative: generated columns need MariaDB
+10.2.1+, and 10.6 is the oldest MariaDB LTS line Grim treats as supported.
+
+Startup logs identify the chosen flavor:
+
+```text
+[grim-datastore] MariaDB engine 10.11.16-MariaDB-... - using MariaDB dialect
+```
+
 ### PostgreSQL
 
 `plugins/GrimAC/databases/postgres.yml`:
