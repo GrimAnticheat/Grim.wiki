@@ -1,237 +1,188 @@
-# Database — History
+# Database - History
 
-`/grim history` browses past violations and play sessions for a player.
-This page covers what's stored, how to query it, and how to control
-retention. For backend selection (SQLite vs MySQL vs Postgres etc.) see
-the [Database](Database) overview.
+`/grim history` browses stored sessions and violations for one player. This page covers command usage, stored data, migration, and copy behavior. For backend selection, see [Database](Database).
 
 ---
 
-## What gets recorded
+## What Gets Recorded
 
-Every time a player joins, Grim opens a **session** and starts capturing
-metadata: the player UUID, the session start time, server name, the player's
-client version and brand, the Grim version, and the server's version. Every
-violation the anti-cheat raises during the session is appended as a
-**violation entry** carrying the check ID, violation level, timestamp, and
-verbose detail string. The session closes on disconnect; a new one opens
-on the next join.
+When a player joins, Grim opens a session. A session stores:
 
-Sessions are numbered globally per player: **Session 1** is the player's
-very first session ever, **Session K** is their most recent. The numbering
-never resets, so a session number is a stable identifier you can paste into
-audit notes.
+- player UUID
+- session start time and last activity time
+- close time, when the session ended cleanly or was crash-marked on next startup
+- display server name from `database.server-name`
+- Grim version
+- server version
+- client protocol version and client brand
+
+Every recorded violation in that session stores:
+
+- session id and player UUID
+- local check id plus resolved stable key/display name through the check catalog
+- violation level
+- timestamp
+- verbose detail string, when present
+
+Sessions are numbered per player in global chronological order. Session `1` is the player's oldest stored session; the highest number is their newest session. The list view shows newest sessions first, but the session number itself is stable.
 
 ---
 
-## Commands
+## Command Usage
 
-All four shapes need the `grim.history` permission. The aliases `hist` and
-`grimac history` work everywhere `grim history` does.
+All `/grim history` read commands require `grim.history`. `/grimac history` and `/grim hist` are aliases.
 
-### List a player's sessions
+### List Sessions
 
-```
+```text
 /grim history <player>
 /grim history <player> page <P>
 ```
 
-Shows sessions newest-first, paginated. Each row gives session number,
-when it started, duration (or *current* if the player is online now), and
-a violation summary. Tab-complete on `<player>` is constrained to recently
-seen names; on `<P>` it offers only valid page numbers for that player.
+The list view is paginated by `database.history.entries-per-page`. Rows show the session number, Grim version, configured server name, client version, duration, violation count, unique check count, and whether the session appears crashed. If the target is online and the row is the current session, the duration is shown as `current`.
 
-### Drill into one session
+Player tab completion uses online players first. When a partial name is present, it also queries stored player identity records and returns recent matching names.
 
-```
+### Show Session Details
+
+```text
 /grim history <player> session <N|latest>
 /grim history <player> session <N|latest> page <P>
 ```
 
-Shows the violation detail for **Session N** (or `latest` / `last` / `l`
-for the most recent). Violations are paginated within the session; the
-default view groups identical-check violations into a time-bucketed
-summary. Use `--detailed` (or `-d`) to see one row per violation, and
-`--verbose` (`-v`) to inline the full verbose string instead of having it
-appear on hover.
+`latest`, `last`, and `l` resolve to the player's newest stored session.
 
+By default, detail view groups violations into time buckets. The bucket size comes from `database.history.group-interval-ms`. Use detailed mode to see one row per violation:
+
+```text
+/grim history <player> session 42 --detailed
+/grim history <player> session latest -d
 ```
+
+Verbose text is always available on hover where the platform supports hover text. Use `--verbose` or `-v` to inline verbose text into the chat output:
+
+```text
 /grim history <player> session 42 --detailed --verbose
-/grim history <player> session latest -dv
+/grim history <player> session latest -d -v
 ```
 
-### Migration / copy commands
+### Filters
 
-If you switch backends and want to bring existing data along, separate
-commands handle that. They're permission-gated independently:
+The current command supports regex filters on every list and detail shape:
 
+```text
+/grim history <player> --name <regex>
+/grim history <player> --match <regex>
+/grim history <player> --grep <regex>
+/grim history <player> session latest --name <regex> --match <regex>
 ```
-/grim history migrate          # grim.history.migrate
-/grim history copy <to>        # grim.history.copy
-```
 
-`migrate` is for the legacy v0 → current migration; `copy` mirrors data
-from the active backend into another configured backend. Both run online
-without restart.
+- `--name <regex>` matches the check display name.
+- `--match <regex>` matches the verbose string.
+- `--grep <regex>` matches either the check display name or verbose string.
+
+Filters are case-insensitive. Combining filters narrows results with AND behavior. On the session list, a filtered page keeps only sessions on that visible page that have at least one matching violation.
 
 ---
 
-## Where the data lives
+## Migration And Copy Commands
 
-History sits in the active backend (set in `database.yml` — see
-[Database](Database) for the full backend matrix). The default is
-**InMemoryBackend**, which means history disappears on restart. For any
-serious deployment you'll want a persistent backend: SQLite is the
-zero-setup default, MySQL/Postgres if you want history shared across
-multiple Grim instances, MongoDB if you already run Mongo.
+Migration and copy are separate admin commands with separate permissions.
 
-The four storage tables on relational backends are `<prefix>_meta`,
-`<prefix>_checks`, `<prefix>_players`, `<prefix>_sessions`,
-`<prefix>_violations`, and `<prefix>_settings`. Names are configurable
-under `database.table-prefix` if you're sharing a database with other
-plugins.
+```text
+/grim history migrate [--delete]                         # grim.history.migrate
+/grim history copy <src-backend-id> <dst-backend-id> [--delete]  # grim.history.copy
+```
 
-### Internals — stable keys vs. local check IDs
+`migrate` imports legacy v0 `grim_history_*` history into the current v1 layout. It detects the old source from legacy `history.database.*` config or the old `violations.sqlite` location. The current migration command needs a SQLite backend in routing, because the v0 migrator writes through the SQLite import path. `--delete` drops the old v0 tables after a successful migration.
 
-Each Grim check has two identities:
-
-- **Stable key** — a globally-stable string like `grim.simulation`,
-  `grim.knockback`, `grim.reach`. Hardcoded into the check class via
-  `@CheckData(stableKey = ...)`. Same value across every Grim install,
-  every Grim version, every backend. This is what you grep for when
-  cross-referencing a violation between two databases or pasting a check
-  reference into an audit log.
-- **Local check ID** — an `INTEGER`/`SERIAL` assigned by the backend's
-  `<prefix>_checks` table the first time the check fires on that
-  database. Foreign-keyed from `<prefix>_violations.check_id`. **The
-  check ID is local to that one database.** Two databases will assign
-  different IDs for the same `stable_key` because they assign IDs in
-  whatever order the checks happen to fire on each side.
+`copy` copies current v1 history from one configured backend id to another configured backend id. Source and destination are resolved from the active routing. `--delete` wipes the source backend after the copy completes.
 
 > [!CAUTION]
-> **Don't `mysqldump | mysql` (or `pg_dump | psql`) violations between
-> databases.** The `check_id` foreign keys won't match: in DB-A,
-> `check_id=42` might mean `grim.knockback`; in DB-B, `42` might mean
-> `grim.reach`. A raw row copy silently mis-attributes every violation
-> in the moved data.
->
-> Use `/grim history copy <src> <dst>` instead. It walks the source's
-> `<prefix>_checks` table, looks up each row's `stable_key` in the
-> destination, and rewrites every `check_id` reference on the way through
-> so the destination's local IDs are preserved.
+> Running `copy` twice into the same destination can duplicate violation rows. Sessions are keyed by session id, but violation rows receive destination-local ids.
 
-The same applies to **session IDs** (UUIDs, globally unique — safe to
-copy raw) and **player UUIDs** (also globally unique). Only `check_id`
-is database-local.
+---
 
-If you're writing tooling that reads Grim's tables directly (dashboards,
-ad-hoc reports, BI exports), join on `<prefix>_checks.stable_key` rather
-than caching `check_id` values. The IDs themselves are an implementation
-detail of the storage layer.
+## Where The Data Lives
 
-### SQLite file portability across server versions
+History uses two datastore categories:
 
-The SQLite schema is identical on every supported MC version. A `data.db`
-file written on a 1.8 Bukkit server can be moved to a 1.21+ Paper server
-(or vice versa) and Grim will read and continue writing to it without any
-migration step.
+- `session`
+- `violation`
 
-This portability is about **schema compatibility**, not check-ID
-portability — see the *stable keys vs. local check IDs* section above.
-Moving a single SQLite file preserves the local check IDs because the
-file's `<prefix>_checks` table moves with it. Copying violations *between*
-two SQLite files needs `/grim history copy` for the same reason MySQL
-needs it.
+The default routing sends both to `sqlite`. For shared network history, route both categories to the same networked backend:
 
-Internally Grim uses two writer dialects depending on the server's bundled
-SQLite engine: a single-statement `INSERT … ON CONFLICT DO UPDATE` upsert
-on engines ≥ 3.24 (modern), and a two-statement `INSERT OR IGNORE` +
-`UPDATE` pattern wrapped in a transaction on older engines (legacy). Both
-write the **same column set with the same values**, so the resulting row
-state is byte-equivalent regardless of dialect — only the SQL on the wire
-differs. The dialect is picked once at backend init from
-`SELECT sqlite_version()` and logged.
+```yaml
+database:
+  routing:
+    violation: mysql
+    session: mysql
+    player-identity: mysql
+    setting: sqlite
+    blob: none
+```
 
-This means you can, for example, run a 1.8 backup server reading from the
-same SQLite file as a 1.21+ primary, or migrate from one to the other by
-simply moving the file. No `/grim history migrate`, no schema rewrite. The
-only requirement is that the older side has Grim up-to-date — older
-SQLite engines can read files written by newer engines as long as no
-post-3.0 file-format features were used (Grim's schema sticks to the
-common subset).
+Player-name tab completion uses the `player-identity` category. If player identity is routed to `none`, history lookup by exact platform-known names can still work, but stored offline-name completion is unavailable.
+
+Relational backends use these default table names:
+
+- `grim_meta`
+- `grim_checks`
+- `grim_players`
+- `grim_sessions`
+- `grim_violations`
+- `grim_settings`
+
+MongoDB uses the same names as collection names. Redis uses them as key namespace segments.
+
+### Stable Keys And Local Check IDs
+
+Each check has a stable key such as `grim.reach` or `grim.timer.tick`. Backends also assign local numeric check ids in their check catalog.
+
+Do not raw-copy violation rows between two independent databases unless you also preserve and remap the check catalog. A local check id from one database may point to a different check in another database. Use `/grim history copy <src> <dst>` so the copy path resolves stable keys and writes the destination's local ids correctly.
+
+---
+
+## SQLite Portability
+
+The current SQLite schema is portable across supported Minecraft server versions. A `history.v1.db` file can be moved with the server or restored onto a newer supported server without a Grim schema rewrite.
+
+Grim chooses the SQLite writer dialect at backend initialization from the live SQLite engine version. Older SQLite engines use the legacy two-statement upsert path; newer engines use modern upserts. Both produce the same row state.
 
 ---
 
 ## Retention
 
-Violations and sessions are retained forever by default. To prune older
-records, set retention windows in `database.yml`:
+`database.yml` contains retention rules for `session`, `violation`, `player-identity`, `setting`, and `blob`.
 
 ```yaml
-retention:
-  violations:
-    enabled: true
-    max-age: 30d
-  sessions:
-    enabled: true
-    max-age: 90d
-  sweep-interval: 1h
+database:
+  retention:
+    session:
+      enabled: true
+      max-age-days: 90
+    violation:
+      enabled: true
+      max-age-days: 365
+    player-identity:
+      enabled: false
+    setting:
+      enabled: false
+    blob:
+      enabled: true
+      max-age-days: 30
 ```
 
-A background sweeper runs at the configured interval and deletes records
-older than the window. Sweeping is incremental and runs off the main
-thread, so it doesn't pause the server.
-
-> [!NOTE]
-> Retention rules for **player identity** and **settings** categories are
-> parsed but not yet enforced — those records persist until manually
-> cleared. This is on the roadmap; for now, treat retention as
-> sessions/violations only.
+In the current public plugin wiring, the retention sweeper exists in the storage layer but is not scheduled by Grim, so these rules should not be treated as automatic pruning today. The sweeper implementation only applies session and violation retention; player identity and setting retention are parsed but skipped.
 
 ---
 
-## Performance notes
+## Output Customization
 
-- **SQLite** writes go through the WAL journal and a per-handler
-  transaction, so concurrent reads (the `/grim history` command) never
-  block writes. WAL is enabled by default; don't change it unless you
-  know why.
-- **MySQL / Postgres** use `rewriteBatchedStatements=true` /
-  `reWriteBatchedInserts=true` automatically, which folds violation
-  inserts into multi-row statements on the wire. Throughput scales with
-  your database server, not Grim.
-- **Mongo** writes are unordered bulk-acknowledged. If you run a replica
-  set, default write concern is `majority`; tune via the connection
-  string.
-- **Redis** is the lowest-latency option for *writes* but isn't great
-  for the read patterns `/grim history` does (page-by-time, list by
-  player). The backend supports it for completeness; use one of the
-  others if you'll actually be reading history.
+All `/grim history` chat text comes from `messages.yml` under the `grim-history-*` keys. The detailed violation row template can include `%description%`; the default output keeps descriptions on hover to avoid wide chat rows.
 
----
+Relevant `database.yml` display settings:
 
-## Failure handling
-
-If the active backend is unreachable at startup or the driver isn't
-installed, Grim falls back to **InMemoryBackend** for the duration of the
-server run and logs a WARN. History reads/writes then go to memory
-(ephemeral) until the next restart with a working backend. Checks
-themselves keep running normally.
-
-> [!NOTE]
-> Today, a backend failure affects **every** storage category — history,
-> settings, identity, etc. all fall back together. A planned change will
-> let history fail without taking settings down (and vice versa) — see
-> the *Failure handling — current behaviour and roadmap* section on
-> [Database](Database).
-
----
-
-## Customising the output
-
-All `/grim history` text comes from `messages.yml` under the
-`grim-history-*` keys. Recolour, reword, or change date formatting
-without touching code. The `grim-history-detail-entry` template accepts
-an optional `%description%` variable — include it to inline the check's
-short description in detailed-mode rows; the default omits it to keep
-rows narrow, and the description always appears on hover.
+- `database.history.entries-per-page` controls list rows and detail rows per page.
+- `database.history.group-interval-ms` controls grouped violation bucket size.
+- `database.server-name` is stamped on new sessions and displayed in history output.

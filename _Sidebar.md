@@ -6,6 +6,7 @@
 * ### [Configuration](https://github.com/GrimAnticheat/Grim/wiki/Configuration)
 * ### [Database](https://github.com/GrimAnticheat/Grim/wiki/Database)
   * [History](https://github.com/GrimAnticheat/Grim/wiki/Database-History)
+  * [Settings](https://github.com/GrimAnticheat/Grim/wiki/Database-Settings)
 * ### [Discord webhooks](https://github.com/GrimAnticheat/Grim/wiki/Discord-webhooks)
 * ### [Design philosophy](https://github.com/GrimAnticheat/Grim/wiki/Design-Philosophy)
 * ### [Supported platforms](https://github.com/GrimAnticheat/Grim/wiki/Supported-platforms)

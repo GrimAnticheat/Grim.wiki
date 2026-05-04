@@ -6,6 +6,7 @@ List of permissions grim uses.
 
 * `grim.alerts` - Receive alerts for violations.
 * `grim.brand` - Receive alerts for client brands.
+* `grim.verbose` - Receive verbose flag output.
 
 ## Exempt permissions
 
@@ -16,3 +17,9 @@ List of permissions grim uses.
 
 ## Command permissions
 Command permissions can be found on the [command wiki page](https://github.com/GrimAnticheat/Grim/wiki/Commands)
+
+History permissions:
+
+* `grim.history` - Use `/grim history` read commands.
+* `grim.history.migrate` - Use `/grim history migrate`.
+* `grim.history.copy` - Use `/grim history copy`.
