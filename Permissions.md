@@ -8,38 +8,35 @@ List of permissions Grim uses.
 * `grim.brand` - Receive alerts for client brands.
 * `grim.verbose` - Receive verbose flag output.
 
-## Bypass and exemption permissions
+## Bypass permissions
 
-Use `grim.disabled` for the normal "turn Grim off for this player" case. Use
-`grim.exempt` only as a hard kill switch.
+If you just want to turn Grim off for a player, use `grim.disabled`.
 
-| Permission | What it does | Live removal behavior |
-| --- | --- | --- |
-| `grim.disabled` | Keeps the player tracked, but disables Grim checks, flags, packet modifications, and setbacks for that player. Grim still listens to packets and keeps player state up to date. | Reversible while the player is online. Removing the permission lets Grim resume from the current tracked state. |
-| `grim.nosetback` | Prevents Grim from executing setbacks for the player. Checks can still run and flag. | Reversible while the player is online. |
-| `grim.nomodifypacket` | Prevents Grim from modifying packets sent by the player. Checks can still run and flag. | Reversible while the player is online. |
-| `grim.exempt` | Hard exemption. The player is completely exempt and unregistered from the anticheat. | If the player was already unregistered, removing this permission while they are online requires a reconnect before Grim checks them again. |
+* `grim.disabled` - Disables Grim checks for the player, but keeps tracking
+  their state. The player should not flag, be setback, or have packets cancelled
+  by Grim checks. Removing this permission works while the player is online.
+* `grim.exempt` - Hard exemption. Grim stops tracking the player and unregisters
+  them from the anticheat. This saves Grim from keeping that player's tracking
+  state, but removing the permission while they are online may require the
+  player to rejoin before Grim checks them again. Use this as an emergency kill
+  switch if Grim is causing packet or tracking problems for a player.
+* `grim.nosetback` - Grim can still check, alert, and punish the player, but
+  will not teleport/setback them to correct movement.
+* `grim.nomodifypacket` - Grim can still check, alert, and punish the player, but will
+  not cancel or modify their packets. This can affect things like impossible
+  hits, inventory actions such as clicks or open/close order, block
+  placing/breaking, chat/exploit packets, vehicle/elytra actions, and
+  timer/crash packet cancellation.
 
-### Which one should I use?
+## Per-check bypass permissions
 
-Use `grim.disabled` when you want a reversible bypass, for example staff,
-testing, or temporarily disabling Grim for a player while keeping their state
-ready to resume.
+Use these when you only want to bypass one check instead of all of Grim.
 
-Use `grim.exempt` only if Grim itself must stop touching the player, for example
-an emergency workaround for packet parsing issues or another bug that makes
-tracking unsafe.
-
-### Per-check bypasses
-
-Per-check permissions such as `grim.exempt.<check>` keep their existing behavior:
-they bypass only that check and are reversible while the player is online. The
-name is kept for compatibility with existing permission setups.
-
-Per-check setback and packet modification bypasses also use the check name:
-
-* `grim.nosetback.<check>` - Prevents setbacks for one check.
-* `grim.nomodifypacket.<check>` - Prevents packet modifications for one check.
+* `grim.exempt.<check>` - Disables one check for the player. Removing this
+  permission works while the player is online.
+* `grim.nosetback.<check>` - Stops setbacks for one check.
+* `grim.nomodifypacket.<check>` - Stops packet cancellation/modification for one
+  check.
 
 
 ## Command permissions
