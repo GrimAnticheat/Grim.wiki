@@ -1,5 +1,3 @@
-# Database - Settings
-
 The datastore `setting` category is Grim's persistent key/value store. It is not the same thing as `config.yml`, `checks.yml`, or `database.yml`; those files remain normal YAML configuration files.
 
 Settings are currently used for:
