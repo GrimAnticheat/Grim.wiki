@@ -17,8 +17,11 @@ as a **violation entry** carrying the check ID, stable key, violation level,
 timestamp, and verbose detail string.
 
 The session closes on disconnect. If the server stops without closing an open
-session, the next startup crash-sweeps those rows by stamping `closed_at` from
-`last_activity`; history output can mark those sessions as crashed.
+session, a later datastore owner can recover those rows by stamping
+`closed_at` from `last_activity`; history output can mark those sessions as
+crashed. Grim uses the persistent storage ownership lease described in
+[Database](Database#persistent-storage-ownership) to avoid having two cloned
+servers close or write the same sessions at the same time.
 
 Sessions are numbered globally per player: **Session 1** is the player's very
 first stored session, **Session K** is their most recent. The list view shows
@@ -149,7 +152,7 @@ Player-name tab completion uses the `player-identity` category. If player
 identity is routed to `none`, history lookup by exact platform-known names can
 still work, but stored offline-name completion is unavailable.
 
-The six logical storage names on relational backends are:
+The main logical storage names on relational backends are:
 
 - `grim_meta`
 - `grim_checks`
@@ -161,6 +164,10 @@ The six logical storage names on relational backends are:
 Names are configurable under each backend's `tables:` block in
 `databases/<backend-id>.yml`. MongoDB uses these as collection names. Redis
 uses them as key namespace segments.
+
+Grim also creates internal startup/ownership stores in the session backend.
+These support crash recovery and duplicate persistent-UUID detection; they are
+not user-facing history tables.
 
 ### Internals - Stable Keys Vs. Local Check IDs
 
@@ -270,6 +277,12 @@ to load, and live anti-cheat checks keep running.
 
 Current public behavior does not silently fall back to `memory`. Route a
 category to `memory` explicitly if you want ephemeral storage.
+
+If another live Grim instance owns the same persistent storage UUID, the
+default behavior is the same from a history perspective: persistence is
+disabled for this boot, while checks keep running. To make that condition fail
+startup instead, set `database.ownership.duplicate-persistent-uuid-action` to
+`fail-startup` in `database.yml`.
 
 ---
 

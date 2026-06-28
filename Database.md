@@ -322,6 +322,17 @@ database:
     scope-per-server: true
     heartbeat-interval-ms: 30000
 
+  ownership:
+    enforce-persistent-uuid-ownership: true
+    duplicate-persistent-uuid-action: disable-storage
+    renew-interval-ms: 10000
+    lease-ttl-ms: 20000
+    startup-wait-ms: 20000
+    safety-margin-ms: 5000
+    stale-startup-ttl-ms: 30000
+    recovery-sweep-interval-ms: 10000
+    cleanup-other-servers: true
+
   write-path:
     queue-capacity: 16384
     batch-size: 256
@@ -366,6 +377,42 @@ strategies are `BLOCKING`, `TIMEOUT_BLOCKING`, `SLEEPING`, `YIELDING`, and
 `server-name` is a display-only tag stamped on new session records and shown
 in `/grim history`. Changing it does not rewrite old sessions.
 
+### Persistent Storage Ownership
+
+Grim writes a persistent storage UUID to
+`plugins/GrimAC/data/storage-instance.uuid`. When ownership enforcement is
+enabled, Grim claims that UUID in the session backend before accepting
+persistent writes. This prevents two live Grim instances that were cloned from
+the same data folder from writing to the same database as if they were one
+server.
+
+The default action is `disable-storage`: live anti-cheat checks keep running,
+but datastore writes are disabled for that boot if another live owner still
+holds the same UUID. `fail-startup` shuts the server down instead. `allow-unsafe`
+turns off ownership enforcement and should only be used when you intentionally
+accept duplicate writers.
+
+```yaml
+database:
+  ownership:
+    enforce-persistent-uuid-ownership: true
+    duplicate-persistent-uuid-action: disable-storage
+```
+
+If you intentionally cloned a server and want it to be a separate database
+writer, delete `plugins/GrimAC/data/storage-instance.uuid` in the clone before
+starting it. Grim will generate a new UUID on boot.
+
+`renew-interval-ms`, `lease-ttl-ms`, `startup-wait-ms`, and
+`safety-margin-ms` control the ownership heartbeat and the startup wait for an
+expired lease. The defaults are conservative for normal restarts. Only tune
+them if your database latency is high enough that ownership heartbeat warnings
+are expected.
+
+`cleanup-other-servers` lets the current owner close stale startup/session rows
+left by crashed servers. `stale-startup-ttl-ms` and
+`recovery-sweep-interval-ms` control that cleanup window.
+
 ---
 
 ## Verifying It Worked
@@ -393,6 +440,11 @@ database is unreachable during startup, datastore initialization fails and the
 datastore is disabled for that run. Grim does **not** silently fall back to
 `memory`; route a category to `memory` explicitly if you want ephemeral
 storage.
+
+If persistent UUID ownership detects another live owner, Grim follows
+`database.ownership.duplicate-persistent-uuid-action`. With the default
+`disable-storage`, checks continue but persistent writes are disabled for that
+boot. With `fail-startup`, Grim schedules a server shutdown.
 
 `/grim reload` tears down the current datastore and rebuilds backends plus
 routing from the current `database.yml` and `databases/*.yml`. Writes during
